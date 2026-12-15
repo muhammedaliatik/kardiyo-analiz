@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Model Performansı & Metodoloji · KardiyoAnaliz{% endblock %}
+{% block content %}
+<div class="report-topbar">
+  <div>
+    <span class="eyebrow">DOĞRULAMA VE METODOLOJİ</span>
+    <h1>Model Performansı &amp; Eğitim Mimarisi</h1>
+    <p class="muted">Eğitim sürecinde kullanılmayan %20'lik bağımsız test seti ({{ meta.dataset.test_size }} vaka) ve 5 katlı çapraz doğrulama bulguları.</p>
+  </div>
+  <div class="report-actions">
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Tahmin Ekranına Geç →</a>
+  </div>
+</div>
+
+<section class="metric-strip">
+  <div class="metric-card accent-rose">
+    <span class="metric-label">ROC-AUC Skoru</span>
+    <strong class="metric-val">{{ '%.3f'|format(meta.test_metrics.roc_auc) }}</strong>
+    <small>Sınıf ayrım gücü</small>
+  </div>
+  <div class="metric-card accent-teal">
+    <span class="metric-label">Duyarlılık (Recall)</span>
+    <strong class="metric-val">%{{ '%.1f'|format(meta.test_metrics.recall * 100) }}</strong>
+    <small>Hasta yakalama oranı</small>
+  </div>
+  <div class="metric-card accent-blue">
+    <span class="metric-label">Test Doğruluğu</span>
+    <strong class="metric-val">%{{ '%.1f'|format(meta.test_metrics.accuracy * 100) }}</strong>
+    <small>Genel isabet oranı</small>
+  </div>
+  <div class="metric-card accent-amber">
+    <span class="metric-label">Kesinlik Oranı</span>
+    <strong class="metric-val">%{{ '%.1f'|format(meta.test_metrics.precision * 100) }}</strong>
+    <small>Pozitif tahmin güvenirliği</small>
+  </div>
+  <div class="metric-card accent-slate">
+    <span class="metric-label">F1 Skoru</span>
+    <strong class="metric-val">{{ '%.3f'|format(meta.test_metrics.f1) }}</strong>
+    <small>Harmonik denge</small>
+  </div>
+</section>
+
+<div class="model-two-col">
+  <section class="panel">
+    <h2>Veri Seti Künyesi</h2>
+    <div class="kv-list">
+      <div><span>Kaynak</span><strong>{{ meta.dataset.name }}</strong></div>
+      <div><span>Toplam Kayıt</span><strong>{{ meta.dataset.rows }} hasta · {{ meta.dataset.features }} klinik özellik</strong></div>
+      <div><span>Sınıf Dağılımı</span><strong>Sağlıklı: {{ meta.dataset.class_counts['0'] }} · Hasta: {{ meta.dataset.class_counts['1'] }}</strong></div>
+      <div><span>Eksik Veri</span><strong>{{ meta.dataset.missing_values }} hücre (Pipeline içinde doldurulur)</strong></div>
+      <div><span>Veri Bölünmesi</span><strong>%80 Eğitim ({{ meta.dataset.train_size }}) / %20 Test ({{ meta.dataset.test_size }}) · Tabakalı</strong></div>
+      <div><span>Son Eğitim</span><strong>{{ meta.trained_at }}</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Veri Sızıntısız Pipeline Mimarisi</h2>
+    <div class="pipeline-steps">
+      <div class="pipe-step">
+        <span class="pipe-num">1</span>
+        <div>
+          <strong>Eksik Değer Tamamlama</strong>
+          <p>Sayısal değişkenlerde medyan, kategorik değişkenlerde en sık gözlenen değer atanır.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">2</span>
+        <div>
+          <strong>Ölçekleme &amp; Kodlama</strong>
+          <p>Sayısal sütunlara StandardScaler, çok sınıflı kategorik sütunlara OneHotEncoder uygulanır.</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">3</span>
+        <div>
+          <strong>5-Katlı GridSearchCV Seçimi</strong>
+          <p>Beş algoritma çapraz doğrulama ROC-AUC ortalamasına göre yarıştırılmış ve <b>{{ meta.best_model_name }}</b> seçilmiştir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="panel table-panel">
+  <div class="panel-title-row">
+    <div>
+      <h2>Algoritma Karşılaştırma Tablosu</h2>
+      <p class="muted small">Model seçimi, test setine bakılmaksızın yalnızca eğitim setindeki 5 katlı çapraz doğrulama (CV) skoruna göre yapılmıştır.</p>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Algoritma</th>
+          <th>5-Katlı CV ROC-AUC</th>
+          <th>Test ROC-AUC</th>
+          <th>Test Doğruluk</th>
+          <th>Test F1</th>
+          <th>Seçilen Hiperparametreler</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for key, r in meta.comparison.items()|sort(attribute='1.cv_auc_mean', reverse=True) %}
+        <tr class="{{ 'is-winner' if key == meta.best_model }}">
+          <td>
+            <strong>{{ r.name }}</strong>
+            {% if key == meta.best_model %}<span class="winner-badge">Seçilen Model</span>{% endif %}
+          </td>
+          <td>
+            <div class="score-cell">
+              <span>{{ '%.3f'|format(r.cv_auc_mean) }} <small class="muted">± {{ '%.3f'|format(r.cv_auc_std) }}</small></span>
+              <span class="mini-bar"><i style="width: {{ '%.0f'|format((r.cv_auc_mean - 0.75) * 400) }}%"></i></span>
+            </div>
+          </td>
+          <td>{{ '%.3f'|format(r.test.roc_auc) }}</td>
+          <td>%{{ '%.1f'|format(r.test.accuracy * 100) }}</td>
+          <td>{{ '%.3f'|format(r.test.f1) }}</td>
+          <td>
+            {% for k, v in r.best_params.items() %}
+              <code class="param-chip">{{ k }}={{ v }}</code>
+            {% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="charts-grid">
+  <figure class="panel chart-card">
+    <img src="{{ url_for('static', filename='img/model_comparison.png') }}" alt="Model karşılaştırma grafiği">
+    <figcaption>Beş aday algoritmanın 5 katlı çapraz doğrulama ROC-AUC ortalamaları ve standart sapmaları.</figcaption>
+  </figure>
+  <figure class="panel chart-card">
+    <img src="{{ url_for('static', filename='img/roc_curves.png') }}" alt="ROC eğrileri">
+    <figcaption>Bağımsız test seti üzerinde tüm modellerin duyarlılık–özgüllük (ROC) eğrileri.</figcaption>
+  </figure>
+  <figure class="panel chart-card">
+    <img src="{{ url_for('static', filename='img/feature_importance.png') }}" alt="Permütasyon özellik önemi">
+    <figcaption>Her özellik rastgele karıştırıldığında ROC-AUC skorunda oluşan ortalama düşüş (30 tekrar).</figcaption>
+  </figure>
+  <figure class="panel chart-card">
+    <img src="{{ url_for('static', filename='img/confusion_matrix.png') }}" alt="Karmaşıklık matrisi">
+    <figcaption>Seçilen modelin 61 hastalık test setindeki doğru/yanlış sınıflandırma dağılımı.</figcaption>
+  </figure>
+</section>
+{% endblock %}

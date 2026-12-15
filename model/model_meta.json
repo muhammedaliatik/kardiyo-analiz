@@ -1,0 +1,213 @@
+{
+  "trained_at": "2026-12-05 21:46",
+  "sklearn_version": "1.6.1",
+  "dataset": {
+    "name": "UCI Heart Disease (Cleveland)",
+    "rows": 303,
+    "features": 13,
+    "missing_values": 6,
+    "class_counts": {
+      "0": 164,
+      "1": 139
+    },
+    "train_size": 242,
+    "test_size": 61
+  },
+  "best_model": "logreg",
+  "best_model_name": "Lojistik Regresyon",
+  "test_metrics": {
+    "accuracy": 0.8688524590163934,
+    "precision": 0.8125,
+    "recall": 0.9285714285714286,
+    "f1": 0.8666666666666667,
+    "roc_auc": 0.9577922077922079
+  },
+  "confusion_matrix": [
+    [
+      27,
+      6
+    ],
+    [
+      2,
+      26
+    ]
+  ],
+  "comparison": {
+    "logreg": {
+      "name": "Lojistik Regresyon",
+      "cv_auc_mean": 0.9068573133790526,
+      "cv_auc_std": 0.01770678153276908,
+      "best_params": {
+        "C": 1
+      },
+      "test": {
+        "accuracy": 0.8688524590163934,
+        "precision": 0.8125,
+        "recall": 0.9285714285714286,
+        "f1": 0.8666666666666667,
+        "roc_auc": 0.9577922077922079
+      }
+    },
+    "knn": {
+      "name": "K-En Yakın Komşu",
+      "cv_auc_mean": 0.8896062069975113,
+      "cv_auc_std": 0.021562388548940128,
+      "best_params": {
+        "n_neighbors": 9,
+        "weights": "distance"
+      },
+      "test": {
+        "accuracy": 0.8852459016393442,
+        "precision": 0.8387096774193549,
+        "recall": 0.9285714285714286,
+        "f1": 0.8813559322033898,
+        "roc_auc": 0.962121212121212
+      }
+    },
+    "svm": {
+      "name": "Destek Vektör Makinesi",
+      "cv_auc_mean": 0.9036017927322277,
+      "cv_auc_std": 0.023712087880511275,
+      "best_params": {
+        "C": 0.1,
+        "kernel": "linear"
+      },
+      "test": {
+        "accuracy": 0.8360655737704918,
+        "precision": 0.7647058823529411,
+        "recall": 0.9285714285714286,
+        "f1": 0.8387096774193549,
+        "roc_auc": 0.9556277056277056
+      }
+    },
+    "rf": {
+      "name": "Rastgele Orman",
+      "cv_auc_mean": 0.9050493789624225,
+      "cv_auc_std": 0.021262779148072154,
+      "best_params": {
+        "max_depth": 4,
+        "min_samples_leaf": 3,
+        "n_estimators": 200
+      },
+      "test": {
+        "accuracy": 0.8852459016393442,
+        "precision": 0.8387096774193549,
+        "recall": 0.9285714285714286,
+        "f1": 0.8813559322033898,
+        "roc_auc": 0.9523809523809524
+      }
+    },
+    "gb": {
+      "name": "Gradient Boosting",
+      "cv_auc_mean": 0.8734113712374582,
+      "cv_auc_std": 0.02789059424718378,
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "n_estimators": 100
+      },
+      "test": {
+        "accuracy": 0.8852459016393442,
+        "precision": 0.8387096774193549,
+        "recall": 0.9285714285714286,
+        "f1": 0.8813559322033898,
+        "roc_auc": 0.9458874458874459
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "ca",
+      "label": "Floroskopide Boyanan Ana Damar Sayısı",
+      "mean": 0.0934343434343435,
+      "std": 0.0333997171353081
+    },
+    {
+      "feature": "cp",
+      "label": "Göğüs Ağrısı Tipi",
+      "mean": 0.034668109668109744,
+      "std": 0.012065953631497744
+    },
+    {
+      "feature": "slope",
+      "label": "ST Segment Eğimi",
+      "mean": 0.014898989898989957,
+      "std": 0.009474831975445134
+    },
+    {
+      "feature": "thal",
+      "label": "Talyum Stres Testi",
+      "mean": 0.012987012987013043,
+      "std": 0.009314068523806252
+    },
+    {
+      "feature": "oldpeak",
+      "label": "ST Depresyonu (oldpeak)",
+      "mean": 0.0121212121212122,
+      "std": 0.0038355076075041877
+    },
+    {
+      "feature": "exang",
+      "label": "Egzersize Bağlı Angina",
+      "mean": 0.010389610389610426,
+      "std": 0.00350800744044535
+    },
+    {
+      "feature": "thalach",
+      "label": "Ulaşılan Maksimum Nabız",
+      "mean": 0.009848484848484917,
+      "std": 0.00724030557536229
+    },
+    {
+      "feature": "trestbps",
+      "label": "İstirahat Kan Basıncı",
+      "mean": 0.00977633477633483,
+      "std": 0.006405630337038222
+    },
+    {
+      "feature": "sex",
+      "label": "Cinsiyet",
+      "mean": 0.004761904761904797,
+      "std": 0.0083858747306539
+    },
+    {
+      "feature": "restecg",
+      "label": "İstirahat EKG Sonucu",
+      "mean": 0.00202020202020207,
+      "std": 0.0042353997464471054
+    },
+    {
+      "feature": "age",
+      "label": "Yaş",
+      "mean": 0.0018759018759018605,
+      "std": 0.0011833491678829048
+    },
+    {
+      "feature": "fbs",
+      "label": "Açlık Kan Şekeri > 120 mg/dl",
+      "mean": 0.00046897546897547066,
+      "std": 0.001443452310515324
+    },
+    {
+      "feature": "chol",
+      "label": "Serum Kolesterol",
+      "mean": 0.000288600288600301,
+      "std": 0.0027369519103016787
+    }
+  ],
+  "reference_values": {
+    "age": 56.0,
+    "sex": 1,
+    "cp": 4,
+    "trestbps": 130.0,
+    "chol": 241.0,
+    "fbs": 0,
+    "restecg": 0,
+    "thalach": 153.0,
+    "exang": 0,
+    "oldpeak": 0.8,
+    "slope": 1,
+    "ca": 0,
+    "thal": 3
+  }
+}

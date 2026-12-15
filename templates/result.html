@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Analiz Raporu · KardiyoAnaliz{% endblock %}
+{% block content %}
+<div class="report-topbar">
+  <div>
+    <span class="eyebrow">KLİNİK DEĞERLENDİRME ÇIKTISI</span>
+    <h1>Tahmin Sonucu ve Faktör Analizi</h1>
+  </div>
+  <div class="report-actions">
+    <a class="btn btn-outline" href="{{ url_for('index', **values) }}">Değerleri Düzenle</a>
+    <button type="button" class="btn btn-outline" onclick="window.print()">Raporu Yazdır / PDF</button>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Yeni Değerlendirme</a>
+  </div>
+</div>
+
+{% if warnings %}
+<div class="notice notice-warn">
+  <strong>Klinik Tutarlılık Uyarısı:</strong>
+  <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="result-grid">
+  <section class="panel score-panel risk-{{ result.risk.key }}">
+    <div class="score-header">
+      <span class="risk-pill">{{ result.risk.text }}</span>
+      <span class="threshold-tag">Karar Eşiği: %50</span>
+    </div>
+
+    <div class="arc-meter">
+      <svg viewBox="0 0 220 135" class="arc-svg" aria-hidden="true">
+        <path class="arc-track" d="M 24 115 A 86 86 0 0 1 196 115" fill="none" stroke-width="16" stroke-linecap="round"/>
+        <path class="arc-fill" d="M 24 115 A 86 86 0 0 1 196 115" fill="none" stroke-width="16" stroke-linecap="round"
+              pathLength="100" stroke-dasharray="{{ result.percent }} 100"/>
+      </svg>
+      <div class="arc-center">
+        <span class="arc-percent">%{{ result.percent }}</span>
+        <span class="arc-caption">tahmini hastalık olasılığı</span>
+      </div>
+    </div>
+
+    <div class="verdict-box">
+      <span class="verdict-label">Model Sınıflandırması</span>
+      <strong class="verdict-value">{{ result.class_name }}</strong>
+      <p class="verdict-advice">{{ result.risk.advice }}</p>
+    </div>
+
+    <div class="spectrum">
+      <div class="spectrum-track">
+        <span class="spectrum-pin" style="left: {{ result.percent }}%"></span>
+      </div>
+      <div class="spectrum-legend">
+        <span>%0 · Düşük</span>
+        <span>%30 · Orta</span>
+        <span>%60+ · Yüksek</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel factors-panel">
+    <div class="panel-title-row">
+      <div>
+        <h2>Sonucu En Çok Etkileyen Klinik Faktörler</h2>
+        <p class="muted small">Tipik referans hastaya kıyasla her bir parametrenin hastalık olasılığına tekil etkisi (puan bazında).</p>
+      </div>
+      <div class="factor-legend">
+        <span class="leg-inc">Riski Artıran</span>
+        <span class="leg-dec">Riski Azaltan</span>
+      </div>
+    </div>
+
+    {% if result.factors %}
+    <ul class="impact-list">
+      {% for f in result.factors %}
+      {% set pct = (f.delta|abs * 140) if (f.delta|abs * 140) < 100 else 100 %}
+      <li class="impact-item">
+        <div class="impact-meta">
+          <span class="impact-name">{{ f.label }}</span>
+          <span class="impact-val">{{ f.value }}</span>
+        </div>
+        <div class="impact-bar-wrap">
+          <div class="impact-bar">
+            <span class="impact-fill {{ 'is-pos' if f.delta > 0 else 'is-neg' }}" style="width: {{ '%.1f'|format(pct) }}%"></span>
+          </div>
+          <span class="impact-delta {{ 'is-pos' if f.delta > 0 else 'is-neg' }}">
+            {{ '+' if f.delta > 0 else '' }}{{ '%.1f'|format(f.delta * 100) }} puan
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Girilen değerler referans hasta profiliyle örtüşmektedir; tek başına baskın bir sapma saptanmadı.</p>
+    {% endif %}
+
+    <h3 class="subhead">Girilen Klinik Parametre Özeti</h3>
+    <div class="param-grid">
+      {% for label, value in summary %}
+      <div class="param-cell">
+        <span>{{ label }}</span>
+        <strong>{{ value }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

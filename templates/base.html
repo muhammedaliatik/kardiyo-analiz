@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KardiyoAnaliz · Klinik Risk Değerlendirme{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17h6l3-7 4 13 3-9 2 3h8"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>KardiyoAnaliz</strong>
+          <small>Klinik Karar Destek Sistemi</small>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Ana menü">
+        <a href="{{ url_for('index') }}" class="nav-link {{ 'is-active' if request.endpoint in ['index', 'predict_form'] }}">
+          Hasta Değerlendirme
+        </a>
+        <a href="{{ url_for('model_info') }}" class="nav-link {{ 'is-active' if request.endpoint == 'model_info' }}">
+          Model Performansı &amp; Metodoloji
+        </a>
+      </nav>
+
+      <div class="header-meta">
+        <span class="status-dot"></span>
+        <span>{{ meta.best_model_name }} · AUC {{ '%.3f'|format(meta.test_metrics.roc_auc) }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="disclaimer-box">
+        <strong>Akademik Kullanım Uyarısı:</strong>
+        Bu yazılım makine öğrenmesi dersi kapsamında geliştirilmiş bir karar destek prototipidir; tıbbi tanı yerine geçmez. Klinik kararlar uzman hekim değerlendirmesi gerektirir.
+      </div>
+      <div class="footer-tech">
+        <span>UCI Cleveland Veri Seti ({{ meta.dataset.rows }} vaka)</span>
+        <span>·</span>
+        <span>{{ meta.best_model_name }}</span>
+        <span>·</span>
+        <span>scikit-learn {{ meta.sklearn_version }} &amp; Flask</span>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-banner">
+  <div class="hero-main">
+    <span class="eyebrow">KARDİYOLOJİ ÖN TARAMA MODÜLÜ</span>
+    <h1>Kalp-Damar Hastalığı Risk Analizi</h1>
+    <p>Hastaya ait 13 klinik ölçüm ve tetkik verisini girerek, çapraz doğrulamalı makine öğrenmesi modeli üzerinden anlık olasılık tahmini ve faktör etki analizi oluşturun.</p>
+    <div class="kpi-pills">
+      <span><strong>{{ meta.dataset.features }}</strong> Klinik Özellik</span>
+      <span><strong>%{{ '%.1f'|format(meta.test_metrics.accuracy * 100) }}</strong> Test Doğruluğu</span>
+      <span><strong>{{ '%.3f'|format(meta.test_metrics.roc_auc) }}</strong> ROC-AUC</span>
+    </div>
+  </div>
+
+  <div class="preset-box">
+    <span class="preset-title">Örnek Klinik Vakalar (Gerçek Veri)</span>
+    <div class="preset-buttons">
+      <a class="preset-btn {{ 'is-selected' if active_example == 'dusuk' }}" href="{{ url_for('index', ornek='dusuk') }}">
+        <span class="dot dot-low"></span>
+        <span>
+          <strong>Vaka #5 · Düşük Risk</strong>
+          <small>41 yaş, Kadın · Normal efor</small>
+        </span>
+      </a>
+      <a class="preset-btn {{ 'is-selected' if active_example == 'yuksek' }}" href="{{ url_for('index', ornek='yuksek') }}">
+        <span class="dot dot-high"></span>
+        <span>
+          <strong>Vaka #2 · Yüksek Risk</strong>
+          <small>67 yaş, Erkek · Çoklu damar</small>
+        </span>
+      </a>
+      <a class="preset-clear" href="{{ url_for('index') }}">Formu Temizle</a>
+    </div>
+  </div>
+</section>
+
+{% if errors %}
+<div class="notice notice-error" role="alert">
+  <div class="notice-head">
+    <strong>Formda {{ errors|length }} hata bulundu — lütfen işaretli alanları kontrol edin:</strong>
+  </div>
+  <ul>
+    {% for msg in errors.values() %}<li>{{ msg }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% set group_subtitles = {
+  'Genel Bilgiler': 'Temel demografik profil',
+  'Belirtiler': 'Anamnez ve egzersiz semptomları',
+  'Ölçümler': 'Vital bulgular ve biyokimya',
+  'Efor Testi': 'Kardiyak stres testi yanıtı',
+  'Tetkik Sonuçları': 'EKG, floroskopi ve sintigrafi bulguları'
+} %}
+{% set segmented_fields = ['sex', 'exang', 'fbs', 'ca'] %}
+
+<form id="predict-form" method="post" action="{{ url_for('predict_form') }}" novalidate>
+  <div class="intake-grid">
+  {% for group, fields in groups.items() %}
+    <section class="panel group-card {{ 'group-wide' if loop.last }}">
+      <header class="group-head">
+        <span class="group-index">0{{ loop.index }}</span>
+        <div>
+          <h2>{{ group }}</h2>
+          <p>{{ group_subtitles.get(group, '') }}</p>
+        </div>
+      </header>
+
+      <div class="fields-wrap {{ 'fields-three' if loop.last }}">
+      {% for name, spec in fields %}
+        {% set val = values.get(name, '') %}
+        <div class="field {{ 'has-error' if name in errors }}">
+          <div class="label-row">
+            <label for="{{ name }}">{{ spec.label }}</label>
+            <button type="button" class="help-badge" aria-label="{{ spec.help }}" data-tip="{{ spec.help }}">?</button>
+          </div>
+
+          {% if spec.type == 'choice' %}
+            {% if name in segmented_fields %}
+              <div class="seg-group" data-target="{{ name }}">
+                {% for code, text in spec.choices.items() %}
+                  <button type="button" class="seg-btn {{ 'is-active' if val|string == code|string }}" data-value="{{ code }}">{{ text }}</button>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="select-wrap {{ 'sr-select' if name in segmented_fields }}">
+              <select id="{{ name }}" name="{{ name }}" data-label="{{ spec.label }}" required>
+                <option value="" {{ 'selected' if val|string == '' }}>Seçiniz…</option>
+                {% for code, text in spec.choices.items() %}
+                  <option value="{{ code }}" {{ 'selected' if val|string == code|string }}>{{ text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% else %}
+            <div class="input-wrap">
+              <input type="text" inputmode="decimal" id="{{ name }}" name="{{ name }}"
+                     value="{{ val }}" placeholder="{{ spec.min }} – {{ spec.max }}"
+                     data-label="{{ spec.label }}" data-min="{{ spec.min }}" data-max="{{ spec.max }}"
+                     data-integer="{{ 1 if spec.integer else 0 }}" data-unit="{{ spec.unit or '' }}" required>
+              {% if spec.unit %}
+                <span class="unit-chip">{{ spec.unit }}</span>
+              {% endif %}
+            </div>
+            <span class="range-hint">Kabul aralığı: {{ spec.min }} – {{ spec.max }}{% if spec.unit %} {{ spec.unit }}{% endif %}</span>
+          {% endif %}
+
+          <small class="error-msg">{{ errors.get(name, '') }}</small>
+        </div>
+      {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+  </div>
+
+  <div class="submit-bar">
+    <div class="submit-note">
+      <span id="filled-counter" class="counter-pill">0 / 13 alan dolu</span>
+      <span class="muted">Tüm alanlar doğrulandıktan sonra olasılık ve faktör analizi üretilir.</span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg">
+      Risk Analizini Çalıştır →
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
