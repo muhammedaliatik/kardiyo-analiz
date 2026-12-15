@@ -59,7 +59,7 @@ r.bold = True
 r.font.size = Pt(15)
 info = doc.add_paragraph()
 info.alignment = WD_ALIGN_PARAGRAPH.CENTER
-info.add_run("Ad Soyad: Muhammed Ali Atik   |   Öğrenci No: ……………………   |   Ders: Yapay Zekâ").italic = True
+info.add_run("Ad Soyad: Muhammed Ali Atik   |   Öğrenci No: 23181616601   |   Ders: Yapay Zekâya Giriş").italic = True
 
 links = doc.add_paragraph()
 links.alignment = WD_ALIGN_PARAGRAPH.CENTER
