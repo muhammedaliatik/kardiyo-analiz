@@ -59,7 +59,21 @@ r.bold = True
 r.font.size = Pt(15)
 info = doc.add_paragraph()
 info.alignment = WD_ALIGN_PARAGRAPH.CENTER
-info.add_run("Ad Soyad: ……………………   Öğrenci No: ……………………   Ders: Yapay Zekâ").italic = True
+info.add_run("Ad Soyad: Muhammed Ali Atik   |   Öğrenci No: ……………………   |   Ders: Yapay Zekâ").italic = True
+
+links = doc.add_paragraph()
+links.alignment = WD_ALIGN_PARAGRAPH.CENTER
+links.paragraph_format.space_after = Pt(6)
+r_demo_lbl = links.add_run("Canlı Demo: ")
+r_demo_lbl.bold = True
+r_demo = links.add_run("https://kardiyo-analiz.onrender.com")
+r_demo.font.color.rgb = RGBColor(0x0D, 0x94, 0x88)
+r_demo.bold = True
+links.add_run("   |   ")
+r_gh_lbl = links.add_run("GitHub: ")
+r_gh_lbl.bold = True
+r_gh = links.add_run("https://github.com/muhammedaliatik/kardiyo-analiz")
+r_gh.font.color.rgb = RGBColor(0x25, 0x63, 0xEB)
 
 heading("1. Problem ve Amaç")
 para("Kalp-damar hastalıkları dünyada önde gelen ölüm nedenlerindendir ve erken risk tespiti hayati "
@@ -129,7 +143,8 @@ bullet("Flask: ", "Streamlit'e göre arayüz üzerinde tam kontrol sağlar (öze
        "form doğrulama, HTTP hata sayfaları). Ayrıca aynı model bir JSON REST API (/api/predict) olarak da "
        "sunulabilmiştir; bu sayede model başka uygulamalara da entegre edilebilir. Hafif ve öğrenmesi kolaydır.")
 bullet("joblib: ", "Ön işleme + model Pipeline'ını tek dosyada saklayıp uygulama açılırken bir kez yüklemek için kullanılmıştır.")
-bullet("Matplotlib / unittest: ", "Model performans grafikleri ve 15 otomatik test (doğrulama, sayfalar, API) için kullanılmıştır.")
+bullet("Bulut Yayını (Render.com): ", "Uygulama gunicorn WSGI sunucusu ile https://kardiyo-analiz.onrender.com "
+       "adresinde canlıya alınmıştır (ücretsiz bulut planında sunucu uyku modundaysa ilk açılış ~30 sn sürebilir).")
 
 heading("5. Web Uygulamasının Özellikleri")
 bullet("Girdi: ", "Modelin ihtiyaç duyduğu 13 özelliğin tamamı, gruplandırılmış bir formdan girilir; kategorik "
@@ -147,9 +162,9 @@ bullet("Model Hakkında sayfası: ", "Veri seti, yöntem, model karşılaştırm
 
 heading("6. Sonuç ve Sınırlılıklar")
 para("Çalışmada uçtan uca bir makine öğrenmesi süreci (veri hazırlama, model karşılaştırma, değerlendirme, kaydetme "
-     "ve web üzerinden sunma) gerçekleştirilmiştir. Veri setinin küçük (303 kayıt) ve tek merkezli olması modelin "
-     "genellenebilirliğini sınırlar; uygulama yalnızca eğitim amaçlıdır ve tıbbi teşhis yerine geçmez. İleride daha "
-     "büyük veri setleri, olasılık kalibrasyonu ve bulut platformuna (ör. Render) kalıcı yayın eklenebilir.")
+     "ve Render.com üzerinde canlı web uygulaması olarak yayınlama) gerçekleştirilmiştir. Veri setinin küçük (303 kayıt) "
+     "ve tek merkezli olması modelin genellenebilirliğini sınırlar; uygulama yalnızca eğitim amaçlıdır ve tıbbi teşhis "
+     "yerine geçmez. İleride daha büyük çok merkezli veri setleri ve olasılık kalibrasyonu eklenebilir.")
 
 out = os.path.join(BASE, "Rapor.docx")
 doc.save(out)

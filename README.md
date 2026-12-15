@@ -1,6 +1,10 @@
-# Kalp Hastalığı Risk Tahmini – Flask Web Uygulaması
+# KardiyoAnaliz – Kalp Hastalığı Risk Tahmini Web Uygulaması
 
-UCI Heart Disease (Cleveland) tablosal veri seti üzerinde eğitilmiş bir makine öğrenmesi modelinin **Flask** ile interaktif web uygulamasına dönüştürülmüş (deploy edilmiş) halidir.
+UCI Heart Disease (Cleveland) tablosal veri seti üzerinde eğitilmiş bir makine öğrenmesi modelinin **Flask** ile interaktif web uygulamasına dönüştürülmüş ve bulutta canlıya alınmış (deploy edilmiş) halidir.
+
+- 🌐 **Canlı Demo:** [https://kardiyo-analiz.onrender.com](https://kardiyo-analiz.onrender.com)  
+  *(Not: Ücretsiz Render.com sunucusu 15 dakika hareketsizlikten sonra uyku moduna geçer; ilk açılış ~30 saniye sürebilir.)*
+- 💻 **GitHub Deposu:** [https://github.com/muhammedaliatik/kardiyo-analiz](https://github.com/muhammedaliatik/kardiyo-analiz)
 
 ## Proje İçeriği
 
@@ -8,13 +12,13 @@ UCI Heart Disease (Cleveland) tablosal veri seti üzerinde eğitilmiş bir makin
 - **`features.py`** – Ortak özellik tanımları ve girdi doğrulama kuralları
 - **`train.py`** – Ön işleme + 5 algoritmanın `GridSearchCV` (5-katlı çapraz doğrulama) ile karşılaştırılması, en iyi modelin seçilmesi, metriklerin ve grafiklerin üretilmesi
 - **`app.py`** – Flask web sunucusu (form tahmini, sonuç açıklama, model bilgi sayfası ve `/api/predict` JSON API)
-- **`templates/` & `static/`** – Özel HTML/CSS/JS web arayüzü ve model performans grafikleri
+- **`templates/` & `static/`** – Klinik karar destek arayüzü (HTML/CSS/JS) ve model performans grafikleri
 - **`test_app.py`** – Girdi doğrulama, sayfa yükleme ve API uç noktaları için 15 birim testi
-- **`make_report.py` & `Rapor.docx`** – Ödev yönergesine uygun 2 sayfalık teknik rapor
+- **`Procfile` & `.python-version`** – Render.com / Gunicorn canlı sunucu yapılandırması
 
-## Kurulum ve Çalıştırma
+## Yerelde Kurulum ve Çalıştırma
 
-1. Gerekli kütüphaneleri yükleyin (halihazırda yüklüyse atlayabilirsiniz):
+1. Gerekli kütüphaneleri yükleyin:
    ```powershell
    pip install -r requirements.txt
    ```
@@ -23,7 +27,6 @@ UCI Heart Disease (Cleveland) tablosal veri seti üzerinde eğitilmiş bir makin
    ```powershell
    python train.py
    ```
-   *(Eğitilmiş model `model/model.joblib` altında hazırdır.)*
 
 3. Web uygulamasını başlatın:
    ```powershell
